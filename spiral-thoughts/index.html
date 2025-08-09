@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spiral Thoughts</title>
+  <meta name="theme-color" content="#e10600" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/app-icon-192.png" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/feather-icons"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <h1>Spiral Thoughts</h1>
+    </div>
+    <nav class="top-actions">
+      <button class="ghost" id="aboutBtn" aria-label="About Me">
+        <i data-feather="user"></i><span>About</span>
+      </button>
+      <button class="ghost" id="contactBtn" aria-label="Contacts">
+        <i data-feather="phone"></i><span>Contacts</span>
+      </button>
+    </nav>
+    <div class="agents" role="tablist" aria-label="Agents">
+      <button class="agent active" data-agent="text" role="tab" aria-selected="true">
+        <i data-feather="file-text"></i><span>Text</span>
+      </button>
+      <button class="agent" data-agent="audio" role="tab">
+        <i data-feather="mic"></i><span>Audio</span>
+      </button>
+      <button class="agent" data-agent="video" role="tab">
+        <i data-feather="video"></i><span>Video</span>
+      </button>
+      <button class="agent" data-agent="slideshow" role="tab">
+        <i data-feather="sliders"></i><span>Slides</span>
+      </button>
+      <button class="agent" data-agent="graph" role="tab">
+        <i data-feather="git-branch"></i><span>Graph</span>
+      </button>
+    </div>
+  </header>
+  <main id="app">
+    <section id="homeView" class="view active" aria-label="Tile grid">
+      <div id="tileGrid" class="grid"></div>
+    </section>
+    <section id="detailView" class="view" aria-label="Detail page">
+      <aside id="toc" aria-label="Content list">
+        <div class="toc-header">
+          <button id="backBtn" class="ghost">
+            <i data-feather="arrow-left"></i>
+            <span>Back</span>
+          </button>
+        </div>
+        <nav id="tocList"></nav>
+      </aside>
+      <section id="contentArea">
+        <article id="textAgent" class="agent-panel active" aria-label="Text content" contenteditable="false"></article>
+        <article id="audioAgent" class="agent-panel" aria-label="Audio agent">
+          <div class="audio-controls">
+            <button id="speakBtn" class="primary"><i data-feather="play"></i><span>Read this section</span></button>
+            <button id="listenBtn" class="ghost"><i data-feather="mic"></i><span>Ask about this page</span></button>
+          </div>
+          <div id="audioLog" class="chatlog" aria-live="polite"></div>
+        </article>
+        <article id="videoAgent" class="agent-panel" aria-label="Video content">
+          <div id="videoList" class="video-list"></div>
+          <p class="muted small">Tip: Add YouTube links to a section’s <code>videos</code> array in JSON.</p>
+        </article>
+        <article id="slideshowAgent" class="agent-panel" aria-label="Slides generator">
+          <button id="buildSlidesBtn" class="primary">
+            <i data-feather="download"></i><span>Generate PPT from this page</span>
+          </button>
+          <p class="muted small">A PPT will be generated from headings and bullet points.</p>
+        </article>
+        <article id="graphAgent" class="agent-panel" aria-label="Content lineage graph">
+          <svg id="graphCanvas" width="100%" height="100%"></svg>
+        </article>
+        <div id="bottomBar">
+          <div class="left">
+            <button id="toggleEditBtn" class="ghost"><i data-feather="edit"></i><span>Edit</span></button>
+            <button id="regenerateBtn" class="ghost" style="display:none"><i data-feather="refresh-ccw"></i><span>Regenerate</span></button>
+          </div>
+          <div class="right">
+            <label class="upload-btn">
+              <input type="file" id="uploadInput" accept="application/json" hidden />
+              <span><i data-feather="upload"></i> Upload</span>
+            </label>
+            <button id="downloadJsonBtn" class="ghost"><i data-feather="download"></i><span>Download JSON</span></button>
+            <button id="downloadPdfBtn" class="primary"><i data-feather="download"></i><span>Download PDF</span></button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <dialog id="aboutModal">
+    <form method="dialog" class="modal-card">
+      <h3>About Me</h3>
+      <p><strong>Name:</strong> Mahesh K S</p>
+      <p class="muted">Manager • Chennai</p>
+      <p>Welcome to <strong>Spiral Thoughts</strong> — a clean, tile-first canvas for ideas, papers, audio, video, graphs, and slides.</p>
+      <menu>
+        <button class="primary">Close</button>
+      </menu>
+    </form>
+  </dialog>
+  <dialog id="contactModal">
+    <form method="dialog" class="modal-card">
+      <h3>Contacts</h3>
+      <ul class="contact-list">
+        <li><i data-feather="mail"></i> you@example.com</li>
+        <li><i data-feather="smartphone"></i> +91-XXXXXXXXXX</li>
+        <li><i data-feather="link"></i> https://your-portfolio.example</li>
+      </ul>
+      <menu>
+        <button class="primary">Close</button>
+      </menu>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+  <script>
+    feather.replace();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(console.error);
+      });
+    }
+  </script>
+</body>
+</html>
